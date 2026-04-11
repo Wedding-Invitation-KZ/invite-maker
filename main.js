@@ -20,13 +20,15 @@ if(document.readyState === 'loading'){
 }
 
 // Form submit
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwInPTWoHBLxJEmkaVeMkoBAbyDxuOo59zlZ7e6xnxiGfMSNXnD1l_HH-zFpwWFVzHd/exec'; // толық URL
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzds0hVRpX5CnSTEcZLZhNZOmMq3N1KuwzvXZ3QlcZOn4GYgxn9HaWuv25eiDgAiuiY/exec';
 
 const cform = document.getElementById('cform');
 if(cform){
   cform.addEventListener('submit', async e => {
     e.preventDefault();
     const btn = cform.querySelector('.submit-btn');
+    const originalText = btn.textContent;
+    
     btn.textContent = 'Жіберілуде...';
     btn.disabled = true;
 
@@ -39,17 +41,36 @@ if(cform){
     };
 
     try {
+      // Google Apps Script-ке POST сұраныс
       await fetch(SCRIPT_URL, {
         method: 'POST',
+        mode: 'no-cors', // Google Script үшін маңызды
+        cache: 'no-cache',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
+
+      // Сәтті жіберілгендегі реакция
       btn.textContent = '✓ Жіберілді! Тез хабарласамын';
       btn.style.background = '#4caf50';
-      setTimeout(()=>{ btn.textContent='Жіберу →'; btn.style.background=''; btn.disabled=false; cform.reset(); }, 4000);
-    } catch {
+      cform.reset();
+      
+      setTimeout(()=>{ 
+        btn.textContent = originalText; 
+        btn.style.background = ''; 
+        btn.disabled = false; 
+      }, 4000);
+
+    } catch (err) {
+      console.error(err);
       btn.textContent = 'Қате! Қайталаңыз';
       btn.style.background = '#e53935';
-      setTimeout(()=>{ btn.textContent='Жіберу →'; btn.style.background=''; btn.disabled=false; }, 3000);
+      
+      setTimeout(()=>{ 
+        btn.textContent = originalText; 
+        btn.style.background = ''; 
+        btn.disabled = false; 
+      }, 3000);
     }
   });
 }
